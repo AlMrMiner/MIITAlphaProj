@@ -78,6 +78,32 @@ class WebWorkspaceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.ws.queue('../invalid')
 
+    def test_status_filter_runs_before_pagination_and_combines_with_search(self):
+        issues, decisions = [], []
+        for number in range(60):
+            issue = {'app_id': f'Z{number:04}', 'field': 'planned_date', 'original': '2024-12-01',
+                     'candidate': '', 'reason': 'Дата в прошлом', 'rule': 'old_date',
+                     'confidence': '0', 'action': 'review'}
+            issues.append(issue)
+            decisions.append({**issue, 'operator_action': 'clear' if number < 55 else '', 'operator_value': ''})
+        for filename, fields, rows in [('queue.csv', AUDIT_FIELDS, issues),
+                                      ('operator_decisions.csv', REVIEW_FIELDS, decisions)]:
+            with (self.source / filename).open('w', encoding='utf-8', newline='') as stream:
+                writer = csv.DictWriter(stream, fieldnames=fields)
+                writer.writeheader(); writer.writerows(rows)
+        pending = self.ws.queue(self.source.name, page=99, status='open')
+        self.assertEqual((pending['total'], pending['page'], pending['pages'], len(pending['rows'])), (5, 1, 1, 5))
+        self.assertEqual(pending['application_counts'], {'all': 60, 'open': 5, 'closed': 55, 'rejected': 0})
+        closed = self.ws.queue(self.source.name, page=2, status='closed')
+        self.assertEqual((closed['total'], closed['page'], len(closed['rows'])), (55, 2, 5))
+        self.assertEqual(self.ws.queue(self.source.name, query='Z0059', status='closed')['total'], 0)
+        self.assertEqual(self.ws.queue(self.source.name, query='Z0059', status='open')['total'], 1)
+        self.assertEqual(self.ws.queue(self.source.name, '', 2)['total'], 60)
+
+    def test_unknown_status_filter_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'фильтр'):
+            self.ws.queue(self.source.name, status='unsupported')
+
     def test_fixed_process_arguments(self):
         (self.root/'metrics'/'confidence.json').write_text('{}',encoding='utf-8')
         import unittest.mock as mock

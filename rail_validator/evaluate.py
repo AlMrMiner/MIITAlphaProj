@@ -6,6 +6,7 @@ from .data import read_applications
 from .reference import References, read_table
 from .engine import Engine, fingerprint, equivalent, wilson
 from .split import SEED
+from .field_confidence import FieldConfidenceBuilder, save_profile
 
 CATEGORIES=('correct','incorrect','review','missed')
 
@@ -31,11 +32,13 @@ def run_evaluation(data_dir, output_dir, model_path=None):
     for row in read_table(p/'labels_train.csv'):
         labels[row['app_id']].append(row)
     refs=References(p); base=Engine(refs); main=Engine(refs,True)
+    field_profile = FieldConfidenceBuilder(refs)
     stats=defaultdict(lambda:[0,0]); held=[]
     for r in rows:
         a,b=base.analyze(r),main.analyze(r)
         if r['app_id'] in hold:
             held.append((r,a,b)); continue
+        field_profile.observe(r, labels[r['app_id']], b)
         truth=defaultdict(list)
         for l in labels[r['app_id']]: truth[l['field']].append(l['correct_value'])
         for field,f in b.items():
@@ -46,7 +49,11 @@ def run_evaluation(data_dir, output_dir, model_path=None):
     calibration={k:{'correct':v[0],'total':v[1],'lower_bound':main.confidence[k]} for k,v in sorted(stats.items())}
     (out/'confidence.json').write_text(json.dumps(main.confidence,ensure_ascii=False,indent=2),encoding='utf-8')
     (out/'calibration.json').write_text(json.dumps(calibration,ensure_ascii=False,indent=2),encoding='utf-8')
-    summary={'seed':SEED,'fit_applications':len(rows)-len(hold),'holdout_applications':len(hold),'methods':{}}
+    profile = field_profile.build(holdout_ids=hold)
+    save_profile(profile, out/'field_confidence.json')
+    summary={'seed':SEED,'fit_applications':len(rows)-len(hold),'holdout_applications':len(hold),'methods':{},
+             'field_confidence': {key: profile[key] for key in
+                                  ('fit_applications', 'supported_fields', 'min_support', 'holdout_used_for_training')}}
     types=[]; examples=[]
     methods=[('baseline',base,1),('g3',main,2)]
     if model_path:

@@ -13,6 +13,7 @@ from .engine import Engine, equivalent, fingerprint, wilson
 from .evaluate import partition
 from .reference import References, norm, read_table
 from .split import SEED
+from .field_confidence import FieldConfidenceBuilder, save_profile
 
 
 def features(row, finding):
@@ -77,12 +78,14 @@ def train_model(data_dir, output_dir, limit=None):
     for item in read_table(p/'labels_train.csv'):
         labels[item['app_id']].append(item)
     engine = Engine(References(p), advanced=True)
+    field_profile = FieldConfidenceBuilder(engine.refs)
     train_x, train_y, calib_x, calib_y = [], [], [], []
     totals = Counter()
     for row in rows:
         findings = engine.analyze(row)  # Контекст дубликатов обновляется хронологически.
         if row['app_id'] in holdout:
             continue
+        field_profile.observe(row, labels[row['app_id']], findings)
         target_x, target_y = ((calib_x, calib_y) if grouped_calibration_key(row) else (train_x, train_y))
         for finding in findings.values():
             if finding.candidate is None or finding.field == 'app_id':
@@ -123,6 +126,10 @@ def train_model(data_dir, output_dir, limit=None):
                'calibration_auto_correct':sum(accepted),
                'calibration_lower_precision_bound':wilson(sum(accepted),len(accepted)),
                'holdout_used_for_training':False}
+    profile = field_profile.build(holdout_ids=holdout)
+    save_profile(profile, out/'field_confidence.json')
+    summary['field_confidence'] = {key: profile[key] for key in
+                                  ('fit_applications', 'supported_fields', 'min_support', 'holdout_used_for_training')}
     (out/'training.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')
     return summary
 

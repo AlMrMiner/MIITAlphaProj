@@ -12,6 +12,7 @@ def main():
     parser.add_argument('--method', choices=['baseline','g3','ml'], default='g3')
     parser.add_argument('--split', choices=['train','test','all','holdout'], default='test')
     parser.add_argument('--decisions')
+    parser.add_argument('--references', help='Каталог справочников для повторной проверки при resolve')
     parser.add_argument('--model', default='output/ml/model.joblib')
     args = parser.parse_args()
     if args.command == 'serve':
@@ -25,7 +26,7 @@ def main():
     if args.command == 'resolve':
         from .process import resolve
         if not args.decisions: parser.error('resolve requires --decisions')
-        resolve(args.input,args.decisions,args.output)
+        resolve(args.input,args.decisions,args.output,args.references)
         return
     if args.command in ('evaluate','evaluate-ml'):
         from .evaluate import run_evaluation

@@ -8,6 +8,8 @@ from .reference import References, read_table
 from .engine import Engine
 from .validation import parse_date
 from .evaluate import partition, write_csv
+from .field_confidence import load_profile, save_profile, reference_digest
+from .recheck import recheck_fields, resolve_review
 
 AUDIT_FIELDS=['app_id','field','original','candidate','reason','rule','confidence','action']
 REVIEW_FIELDS=[*AUDIT_FIELDS,'operator_action','operator_value']
@@ -26,7 +28,7 @@ def render_queue(path,queue,summary):
         return value
     body=''.join('<tr>'+''.join('<td>'+cell(display(r,k))+'</td>' for k in cols)+'</tr>' for r in queue)
     counts=' · '.join(f'{cell(k)}: {cell(v)}' for k,v in summary.items())
-    page='''<!doctype html><html lang="ru"><meta charset="utf-8"><title>Очередь оператора Г3</title><style>body{font:15px system-ui;margin:32px;color:#172b4d;background:#f5f7fb}table{border-collapse:collapse;background:white;width:100%}td,th{padding:10px;text-align:left;border-bottom:1px solid #d9e0ea}th{position:sticky;top:0;background:#e2e9f4}input{padding:10px;width:min(480px,90%);margin:16px 0}td{overflow-wrap:anywhere}p{max-width:900px}</style><h1>Очередь оператора</h1><p>'''+counts+'''</p><p>Откройте operator_decisions.csv для внесения решений: accept (принять кандидат), edit (ввести значение), clear (подтвердить исходное значение), drop (отклонить заявку). Затем запустите команду resolve из README. До заполнения всех строк заявка остаётся в очереди.</p><input id="search" placeholder="Поиск по номеру, полю, причине" oninput="for(const r of document.querySelectorAll('tbody tr'))r.hidden=!r.textContent.toLowerCase().includes(this.value.toLowerCase())"><table><thead><tr>'''+''.join('<th>'+cell(k)+'</th>' for k in cols)+'</tr></thead><tbody>'+body+'</tbody></table></html>'
+    page='''<!doctype html><html lang="ru"><meta charset="utf-8"><title>Rail Validator · Отчёт очереди</title><style>body{font:15px system-ui;margin:32px;color:#172b4d;background:#f5f7fb}table{border-collapse:collapse;background:white;width:100%}td,th{padding:10px;text-align:left;border-bottom:1px solid #d9e0ea}th{position:sticky;top:0;background:#e2e9f4}input{padding:10px;width:min(480px,90%);margin:16px 0}td{overflow-wrap:anywhere}p{max-width:900px}</style><h1>Очередь оператора</h1><p>'''+counts+'''</p><p>Это сохранённый отчёт для просмотра. Для исправления заявок запустите <code>python -m rail_validator serve .</code> из папки проекта, откройте <a href="http://127.0.0.1:8765">веб-панель</a> и выберите набор на вкладке «Заявки». Откройте карточку по номеру заявки, сохраните решения, затем нажмите «Применить решения».</p><input id="search" placeholder="Поиск по номеру, полю, причине" oninput="for(const r of document.querySelectorAll('tbody tr'))r.hidden=!r.textContent.toLowerCase().includes(this.value.toLowerCase())"><table><thead><tr>'''+''.join('<th>'+cell(k)+'</th>' for k in cols)+'</tr></thead><tbody>'+body+'</tbody></table></html>'
     path.write_text(page,encoding='utf-8')
 
 def run_processing(data_dir,output_dir,confidence_path,method,split,model_path=None):
@@ -64,12 +66,34 @@ def run_processing(data_dir,output_dir,confidence_path,method,split,model_path=N
     write_csv(out/'ready.csv',ready,FIELDS);write_csv(out/'pending.csv',pending,FIELDS)
     write_csv(out/'audit.csv',audit,AUDIT_FIELDS);write_csv(out/'queue.csv',queue,AUDIT_FIELDS)
     write_csv(out/'operator_decisions.csv',[{**q,'operator_action':'','operator_value':''} for q in queue],REVIEW_FIELDS)
+    # Новый запуск создаёт новый набор решений, включая дополнительные правки карточек.
+    write_csv(out/'ticket_edits.csv', [], TICKET_EDIT_FIELDS)
+    profile_sources = []
+    if method == 'ml' and model_path:
+        profile_sources.append(Path(model_path).parent/'field_confidence.json')
+    if method == 'g3' and confidence_path:
+        profile_sources.append(Path(confidence_path).parent/'field_confidence.json')
+    profile_sources.append(p.parent/'metrics'/'field_confidence.json')
+    profile_path = out/'field_confidence.json'
+    profile_path.unlink(missing_ok=True)
+    for profile_source in profile_sources:
+        if profile_source.is_file():
+            try:
+                profile = load_profile(profile_source)
+                if profile.get('reference_digest') == reference_digest(engine.refs):
+                    save_profile(profile, profile_path)
+                    break
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
     render_queue(out/'queue.html',queue,counts)
     (out/'summary.json').write_text(json.dumps(dict(counts),ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps(dict(counts),ensure_ascii=False,indent=2))
 
-def resolve(directory, decision_path, output_dir):
+def resolve(directory, decision_path, output_dir, references_dir=None):
     p=Path(directory);out=Path(output_dir);out.mkdir(parents=True,exist_ok=True)
+    refs = References(references_dir) if references_dir is not None else None
+    rechecked_applications = 0
+    auto_resolved_fields = 0
     original={(r['app_id'],r['field']):r for r in read_table(p/'queue.csv')}
     edits={}
     for r in read_table(decision_path):
@@ -93,7 +117,7 @@ def resolve(directory, decision_path, output_dir):
         for key,q in by_id[row['app_id']]:
             action,value=edits.get(key,('','')); field=key[1]
             if action=='drop':drop=True
-            elif not action:unresolved=True
+            elif not action:pass
             elif action=='accept':
                 if not q['candidate'] or field=='app_id':raise ValueError(f'Кандидат отсутствует или ID неизменяем: {key}')
                 result[field]=q['candidate']
@@ -107,12 +131,27 @@ def resolve(directory, decision_path, output_dir):
                 if (row['app_id'],field) in original:raise ValueError('Конфликт редактирования поля')
                 result[field]=value
                 local.append({'app_id':row['app_id'],'field':field,'action':'edit','value':value})
+            historical = {key[1]: q for key, q in by_id[row['app_id']]}
+            checks = recheck_fields(result, refs, historical)
+            if refs is not None:
+                rechecked_applications += 1
+            for key, issue in by_id[row['app_id']]:
+                action = edits.get(key, ('', ''))[0]
+                if action:
+                    continue
+                review = resolve_review(issue, checks[key[1]])
+                if refs is not None and review['recheck_resolved']:
+                    local.append({'app_id':row['app_id'],'field':key[1],'action':'recheck','value':result[key[1]]})
+                else:
+                    unresolved = True
         if drop:rejected.append(row);log.extend(local)
         elif unresolved:pending.append(row)
         else:
             normalized = parse_date(result['planned_date'])
             if normalized is not None:result['planned_date']=normalized.isoformat()
             approved.append(result);log.extend(local)
+            auto_resolved_fields += sum(r['action'] == 'recheck' for r in local)
     write_csv(out/'approved.csv',approved,FIELDS);write_csv(out/'pending.csv',pending,FIELDS);write_csv(out/'rejected.csv',rejected,FIELDS)
     write_csv(out/'operator_audit.csv',log,['app_id','field','action','value'])
-    print(json.dumps({'approved':len(approved),'pending':len(pending),'rejected':len(rejected)},ensure_ascii=False))
+    print(json.dumps({'approved':len(approved),'pending':len(pending),'rejected':len(rejected),
+                      'rechecked_applications':rechecked_applications,'auto_resolved_fields':auto_resolved_fields},ensure_ascii=False))

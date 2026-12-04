@@ -1,0 +1,1262 @@
+{
+  "version": 1,
+  "algorithm": "smoothed_empirical_field_validity",
+  "seed": 42,
+  "min_support": 20,
+  "fit_applications": 72155,
+  "supported_fields": [
+    "client_name",
+    "client_inn",
+    "departure_station_code",
+    "departure_station_name",
+    "destination_station_code",
+    "destination_station_name",
+    "cargo_code",
+    "cargo_name",
+    "wagon_type",
+    "wagons_count",
+    "weight_t",
+    "planned_date",
+    "consignee_name",
+    "consignee_inn",
+    "contract_number"
+  ],
+  "technical_fields": [
+    "app_id",
+    "split",
+    "created_at",
+    "channel"
+  ],
+  "reference_digest": "9646983dd11485a910e0a0bf74b66c5496f700535afa6f4e34d7b8c1fd84942c",
+  "fit_ids_digest": "6ad3c7fc93f7cd7ac3165cd970b4936053cca5c8c27a99f2e5987ecd933866b7",
+  "training_scope": "train excluding grouped holdout",
+  "holdout_used_for_training": false,
+  "holdout_applications": 18039,
+  "label_assumption": "Complete error annotations; an unlabelled business field is correct.",
+  "fields": {
+    "client_name": {
+      "correct": 71759,
+      "total": 72155,
+      "groups": {
+        "no_finding": {
+          "correct": 71759,
+          "total": 71759,
+          "channels": {
+            "API": {
+              "correct": 7078,
+              "total": 7078
+            },
+            "ЛК": {
+              "correct": 31956,
+              "total": 31956
+            },
+            "email": {
+              "correct": 14550,
+              "total": 14550
+            },
+            "Excel-импорт": {
+              "correct": 18175,
+              "total": 18175
+            }
+          }
+        },
+        "[\"client_name_format\",\"Имя отличается от справочника\",true]": {
+          "correct": 0,
+          "total": 396,
+          "channels": {
+            "email": {
+              "correct": 0,
+              "total": 113
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 229
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 48
+            },
+            "API": {
+              "correct": 0,
+              "total": 6
+            }
+          }
+        }
+      }
+    },
+    "client_inn": {
+      "correct": 70773,
+      "total": 72155,
+      "groups": {
+        "no_finding": {
+          "correct": 70773,
+          "total": 70773,
+          "channels": {
+            "API": {
+              "correct": 7061,
+              "total": 7061
+            },
+            "ЛК": {
+              "correct": 31843,
+              "total": 31843
+            },
+            "email": {
+              "correct": 14265,
+              "total": 14265
+            },
+            "Excel-импорт": {
+              "correct": 17604,
+              "total": 17604
+            }
+          }
+        },
+        "[\"client_inn_by_name\",\"Некорректный формат или контрольная сумма ИНН; ИНН не соответствует имени\",true]": {
+          "correct": 0,
+          "total": 943,
+          "channels": {
+            "ЛК": {
+              "correct": 0,
+              "total": 108
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 549
+            },
+            "email": {
+              "correct": 0,
+              "total": 271
+            },
+            "API": {
+              "correct": 0,
+              "total": 15
+            }
+          }
+        },
+        "[\"client_inn_by_name\",\"ИНН не соответствует имени\",true]": {
+          "correct": 0,
+          "total": 439,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 251
+            },
+            "email": {
+              "correct": 0,
+              "total": 127
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 53
+            },
+            "API": {
+              "correct": 0,
+              "total": 8
+            }
+          }
+        }
+      }
+    },
+    "departure_station_code": {
+      "correct": 70589,
+      "total": 72155,
+      "groups": {
+        "no_finding": {
+          "correct": 70589,
+          "total": 70590,
+          "channels": {
+            "API": {
+              "correct": 7056,
+              "total": 7056
+            },
+            "ЛК": {
+              "correct": 31826,
+              "total": 31826
+            },
+            "email": {
+              "correct": 14187,
+              "total": 14187
+            },
+            "Excel-импорт": {
+              "correct": 17520,
+              "total": 17521
+            }
+          }
+        },
+        "[\"route_swap_code\",\"Вероятно перепутаны станции\",true]": {
+          "correct": 0,
+          "total": 445,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 250
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 51
+            },
+            "email": {
+              "correct": 0,
+              "total": 134
+            },
+            "API": {
+              "correct": 0,
+              "total": 10
+            }
+          }
+        },
+        "[\"station_code_context\",\"Код противоречит названию\",true]": {
+          "correct": 0,
+          "total": 611,
+          "channels": {
+            "ЛК": {
+              "correct": 0,
+              "total": 67
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 342
+            },
+            "email": {
+              "correct": 0,
+              "total": 192
+            },
+            "API": {
+              "correct": 0,
+              "total": 10
+            }
+          }
+        },
+        "[\"invalid_code_by_name\",\"Некорректный код или контрольная цифра станции; Код отсутствует в справочнике\",true]": {
+          "correct": 0,
+          "total": 435,
+          "channels": {
+            "email": {
+              "correct": 0,
+              "total": 126
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 248
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 53
+            },
+            "API": {
+              "correct": 0,
+              "total": 8
+            }
+          }
+        },
+        "[\"code_fuzzy\",\"Нечёткое совпадение противоречит коду\",true]": {
+          "correct": 0,
+          "total": 43,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 30
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 4
+            },
+            "email": {
+              "correct": 0,
+              "total": 9
+            }
+          }
+        },
+        "[\"manual\",\"Станция нетипична для клиента\",false]": {
+          "correct": 0,
+          "total": 3,
+          "channels": {
+            "email": {
+              "correct": 0,
+              "total": 1
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 2
+            }
+          }
+        },
+        "[\"invalid_code_by_name\",\"Код отсутствует в справочнике\",true]": {
+          "correct": 0,
+          "total": 6,
+          "channels": {
+            "email": {
+              "correct": 0,
+              "total": 3
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 1
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 2
+            }
+          }
+        },
+        "[\"invalid_code_fuzzy\",\"Некорректный код или контрольная цифра станции; Код отсутствует в справочнике\",true]": {
+          "correct": 0,
+          "total": 22,
+          "channels": {
+            "email": {
+              "correct": 0,
+              "total": 11
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 9
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 2
+            }
+          }
+        }
+      }
+    },
+    "departure_station_name": {
+      "correct": 70386,
+      "total": 72155,
+      "groups": {
+        "no_finding": {
+          "correct": 70386,
+          "total": 70395,
+          "channels": {
+            "API": {
+              "correct": 7039,
+              "total": 7039
+            },
+            "ЛК": {
+              "correct": 31800,
+              "total": 31800
+            },
+            "email": {
+              "correct": 14149,
+              "total": 14152
+            },
+            "Excel-импорт": {
+              "correct": 17398,
+              "total": 17404
+            }
+          }
+        },
+        "[\"route_swap_name\",\"Вероятно перепутаны станции\",true]": {
+          "correct": 0,
+          "total": 445,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 250
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 51
+            },
+            "email": {
+              "correct": 0,
+              "total": 134
+            },
+            "API": {
+              "correct": 0,
+              "total": 10
+            }
+          }
+        },
+        "[\"station_name_by_code\",\"Название не совпадает со справочником\",true]": {
+          "correct": 0,
+          "total": 1092,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 613
+            },
+            "email": {
+              "correct": 0,
+              "total": 317
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 130
+            },
+            "API": {
+              "correct": 0,
+              "total": 32
+            }
+          }
+        },
+        "[\"canonical_name\",\"Пробелы или регистр\",true]": {
+          "correct": 0,
+          "total": 155,
+          "channels": {
+            "email": {
+              "correct": 0,
+              "total": 40
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 95
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 17
+            },
+            "API": {
+              "correct": 0,
+              "total": 3
+            }
+          }
+        },
+        "[\"name_from_fuzzy\",\"Название отличается от справочника\",true]": {
+          "correct": 0,
+          "total": 25,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 12
+            },
+            "email": {
+              "correct": 0,
+              "total": 11
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 2
+            }
+          }
+        },
+        "[\"name_from_fuzzy\",\"Нечёткое совпадение названия\",true]": {
+          "correct": 0,
+          "total": 43,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 30
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 4
+            },
+            "email": {
+              "correct": 0,
+              "total": 9
+            }
+          }
+        }
+      }
+    },
+    "destination_station_code": {
+      "correct": 70580,
+      "total": 72155,
+      "groups": {
+        "no_finding": {
+          "correct": 70580,
+          "total": 70586,
+          "channels": {
+            "API": {
+              "correct": 7046,
+              "total": 7046
+            },
+            "ЛК": {
+              "correct": 31817,
+              "total": 31818
+            },
+            "email": {
+              "correct": 14199,
+              "total": 14201
+            },
+            "Excel-импорт": {
+              "correct": 17518,
+              "total": 17521
+            }
+          }
+        },
+        "[\"invalid_code_by_name\",\"Некорректный код или контрольная цифра станции; Код отсутствует в справочнике\",true]": {
+          "correct": 0,
+          "total": 437,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 233
+            },
+            "email": {
+              "correct": 0,
+              "total": 136
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 56
+            },
+            "API": {
+              "correct": 0,
+              "total": 12
+            }
+          }
+        },
+        "[\"route_swap_code\",\"Вероятно перепутаны станции\",true]": {
+          "correct": 0,
+          "total": 445,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 250
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 51
+            },
+            "email": {
+              "correct": 0,
+              "total": 134
+            },
+            "API": {
+              "correct": 0,
+              "total": 10
+            }
+          }
+        },
+        "[\"station_code_context\",\"Код противоречит названию\",true]": {
+          "correct": 0,
+          "total": 620,
+          "channels": {
+            "API": {
+              "correct": 0,
+              "total": 13
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 363
+            },
+            "email": {
+              "correct": 0,
+              "total": 172
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 72
+            }
+          }
+        },
+        "[\"invalid_code_fuzzy\",\"Некорректный код или контрольная цифра станции; Код отсутствует в справочнике\",true]": {
+          "correct": 0,
+          "total": 27,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 16
+            },
+            "email": {
+              "correct": 0,
+              "total": 9
+            },
+            "API": {
+              "correct": 0,
+              "total": 1
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 1
+            }
+          }
+        },
+        "[\"invalid_code_by_name\",\"Код отсутствует в справочнике\",true]": {
+          "correct": 0,
+          "total": 10,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 6
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 2
+            },
+            "email": {
+              "correct": 0,
+              "total": 2
+            }
+          }
+        },
+        "[\"code_fuzzy\",\"Нечёткое совпадение противоречит коду\",true]": {
+          "correct": 0,
+          "total": 28,
+          "channels": {
+            "email": {
+              "correct": 0,
+              "total": 9
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 4
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 13
+            },
+            "API": {
+              "correct": 0,
+              "total": 2
+            }
+          }
+        },
+        "[\"manual\",\"Станция нетипична для клиента\",false]": {
+          "correct": 0,
+          "total": 1,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 1
+            }
+          }
+        },
+        "[\"invalid_code_fuzzy\",\"Некорректный код или контрольная цифра станции; Код отсутствует в справочнике\",false]": {
+          "correct": 0,
+          "total": 1,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 1
+            }
+          }
+        }
+      }
+    },
+    "destination_station_name": {
+      "correct": 70515,
+      "total": 72155,
+      "groups": {
+        "no_finding": {
+          "correct": 70515,
+          "total": 70522,
+          "channels": {
+            "API": {
+              "correct": 7052,
+              "total": 7052
+            },
+            "ЛК": {
+              "correct": 31817,
+              "total": 31817
+            },
+            "email": {
+              "correct": 14178,
+              "total": 14180
+            },
+            "Excel-импорт": {
+              "correct": 17468,
+              "total": 17473
+            }
+          }
+        },
+        "[\"station_name_by_code\",\"Название не совпадает со справочником\",true]": {
+          "correct": 0,
+          "total": 975,
+          "channels": {
+            "email": {
+              "correct": 0,
+              "total": 284
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 560
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 116
+            },
+            "API": {
+              "correct": 0,
+              "total": 15
+            }
+          }
+        },
+        "[\"route_swap_name\",\"Вероятно перепутаны станции\",true]": {
+          "correct": 0,
+          "total": 445,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 250
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 51
+            },
+            "email": {
+              "correct": 0,
+              "total": 134
+            },
+            "API": {
+              "correct": 0,
+              "total": 10
+            }
+          }
+        },
+        "[\"canonical_name\",\"Пробелы или регистр\",true]": {
+          "correct": 0,
+          "total": 157,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 91
+            },
+            "API": {
+              "correct": 0,
+              "total": 4
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 15
+            },
+            "email": {
+              "correct": 0,
+              "total": 47
+            }
+          }
+        },
+        "[\"name_from_fuzzy\",\"Название отличается от справочника\",true]": {
+          "correct": 0,
+          "total": 27,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 16
+            },
+            "email": {
+              "correct": 0,
+              "total": 9
+            },
+            "API": {
+              "correct": 0,
+              "total": 1
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 1
+            }
+          }
+        },
+        "[\"name_from_fuzzy\",\"Нечёткое совпадение названия\",true]": {
+          "correct": 0,
+          "total": 28,
+          "channels": {
+            "email": {
+              "correct": 0,
+              "total": 9
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 4
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 13
+            },
+            "API": {
+              "correct": 0,
+              "total": 2
+            }
+          }
+        },
+        "[\"manual\",\"Не удалось сопоставить название\",false]": {
+          "correct": 0,
+          "total": 1,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 1
+            }
+          }
+        }
+      }
+    },
+    "cargo_code": {
+      "correct": 70832,
+      "total": 72155,
+      "groups": {
+        "no_finding": {
+          "correct": 70832,
+          "total": 70878,
+          "channels": {
+            "API": {
+              "correct": 7057,
+              "total": 7057
+            },
+            "ЛК": {
+              "correct": 31851,
+              "total": 31857
+            },
+            "email": {
+              "correct": 14279,
+              "total": 14290
+            },
+            "Excel-импорт": {
+              "correct": 17645,
+              "total": 17674
+            }
+          }
+        },
+        "[\"cargo_code_by_name\",\"Код противоречит названию\",true]": {
+          "correct": 0,
+          "total": 1243,
+          "channels": {
+            "email": {
+              "correct": 0,
+              "total": 365
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 709
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 142
+            },
+            "API": {
+              "correct": 0,
+              "total": 27
+            }
+          }
+        },
+        "[\"code_fuzzy\",\"Нечёткое совпадение противоречит коду\",true]": {
+          "correct": 0,
+          "total": 34,
+          "channels": {
+            "ЛК": {
+              "correct": 0,
+              "total": 5
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 21
+            },
+            "email": {
+              "correct": 0,
+              "total": 8
+            }
+          }
+        }
+      }
+    },
+    "cargo_name": {
+      "correct": 70296,
+      "total": 72155,
+      "groups": {
+        "no_finding": {
+          "correct": 70296,
+          "total": 70326,
+          "channels": {
+            "API": {
+              "correct": 7038,
+              "total": 7040
+            },
+            "ЛК": {
+              "correct": 31795,
+              "total": 31798
+            },
+            "email": {
+              "correct": 14110,
+              "total": 14121
+            },
+            "Excel-импорт": {
+              "correct": 17353,
+              "total": 17367
+            }
+          }
+        },
+        "[\"canonical_name\",\"Пробелы или регистр\",true]": {
+          "correct": 0,
+          "total": 454,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 262
+            },
+            "email": {
+              "correct": 0,
+              "total": 132
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 50
+            },
+            "API": {
+              "correct": 0,
+              "total": 10
+            }
+          }
+        },
+        "[\"cargo_name_by_code\",\"Название не совпадает со справочником\",true]": {
+          "correct": 0,
+          "total": 1341,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 754
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 151
+            },
+            "email": {
+              "correct": 0,
+              "total": 402
+            },
+            "API": {
+              "correct": 0,
+              "total": 34
+            }
+          }
+        },
+        "[\"name_from_fuzzy\",\"Нечёткое совпадение названия\",true]": {
+          "correct": 0,
+          "total": 34,
+          "channels": {
+            "ЛК": {
+              "correct": 0,
+              "total": 5
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 21
+            },
+            "email": {
+              "correct": 0,
+              "total": 8
+            }
+          }
+        }
+      }
+    },
+    "wagon_type": {
+      "correct": 71130,
+      "total": 72155,
+      "groups": {
+        "no_finding": {
+          "correct": 71118,
+          "total": 71118,
+          "channels": {
+            "API": {
+              "correct": 7067,
+              "total": 7067
+            },
+            "ЛК": {
+              "correct": 31883,
+              "total": 31883
+            },
+            "email": {
+              "correct": 14366,
+              "total": 14366
+            },
+            "Excel-импорт": {
+              "correct": 17802,
+              "total": 17802
+            }
+          }
+        },
+        "[\"wagon_by_cargo\",\"Тип вагона не соответствует грузу\",true]": {
+          "correct": 12,
+          "total": 1037,
+          "channels": {
+            "email": {
+              "correct": 3,
+              "total": 297
+            },
+            "Excel-импорт": {
+              "correct": 7,
+              "total": 602
+            },
+            "API": {
+              "correct": 0,
+              "total": 17
+            },
+            "ЛК": {
+              "correct": 2,
+              "total": 121
+            }
+          }
+        }
+      }
+    },
+    "wagons_count": {
+      "correct": 72155,
+      "total": 72155,
+      "groups": {
+        "no_finding": {
+          "correct": 72155,
+          "total": 72155,
+          "channels": {
+            "API": {
+              "correct": 7084,
+              "total": 7084
+            },
+            "ЛК": {
+              "correct": 32004,
+              "total": 32004
+            },
+            "email": {
+              "correct": 14663,
+              "total": 14663
+            },
+            "Excel-импорт": {
+              "correct": 18404,
+              "total": 18404
+            }
+          }
+        }
+      }
+    },
+    "weight_t": {
+      "correct": 70686,
+      "total": 72155,
+      "groups": {
+        "no_finding": {
+          "correct": 70606,
+          "total": 70607,
+          "channels": {
+            "API": {
+              "correct": 7058,
+              "total": 7058
+            },
+            "ЛК": {
+              "correct": 31832,
+              "total": 31833
+            },
+            "email": {
+              "correct": 14240,
+              "total": 14240
+            },
+            "Excel-импорт": {
+              "correct": 17476,
+              "total": 17476
+            }
+          }
+        },
+        "[\"kg_to_t\",\"Масса превышает грузоподъёмность\",true]": {
+          "correct": 0,
+          "total": 809,
+          "channels": {
+            "ЛК": {
+              "correct": 0,
+              "total": 89
+            },
+            "email": {
+              "correct": 0,
+              "total": 224
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 483
+            },
+            "API": {
+              "correct": 0,
+              "total": 13
+            }
+          }
+        },
+        "[\"kg_to_t\",\"Масса превышает грузоподъёмность\",false]": {
+          "correct": 80,
+          "total": 739,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 48,
+              "total": 445
+            },
+            "ЛК": {
+              "correct": 14,
+              "total": 82
+            },
+            "email": {
+              "correct": 17,
+              "total": 199
+            },
+            "API": {
+              "correct": 1,
+              "total": 13
+            }
+          }
+        }
+      }
+    },
+    "planned_date": {
+      "correct": 71307,
+      "total": 72155,
+      "groups": {
+        "no_finding": {
+          "correct": 71307,
+          "total": 71307,
+          "channels": {
+            "API": {
+              "correct": 7063,
+              "total": 7063
+            },
+            "ЛК": {
+              "correct": 31911,
+              "total": 31911
+            },
+            "email": {
+              "correct": 14410,
+              "total": 14410
+            },
+            "Excel-импорт": {
+              "correct": 17923,
+              "total": 17923
+            }
+          }
+        },
+        "[\"manual\",\"Плановая дата раньше даты создания\",false]": {
+          "correct": 0,
+          "total": 848,
+          "channels": {
+            "email": {
+              "correct": 0,
+              "total": 253
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 481
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 93
+            },
+            "API": {
+              "correct": 0,
+              "total": 21
+            }
+          }
+        }
+      }
+    },
+    "consignee_name": {
+      "correct": 71733,
+      "total": 72155,
+      "groups": {
+        "no_finding": {
+          "correct": 71733,
+          "total": 71733,
+          "channels": {
+            "API": {
+              "correct": 7075,
+              "total": 7075
+            },
+            "ЛК": {
+              "correct": 31955,
+              "total": 31955
+            },
+            "email": {
+              "correct": 14544,
+              "total": 14544
+            },
+            "Excel-импорт": {
+              "correct": 18159,
+              "total": 18159
+            }
+          }
+        },
+        "[\"client_name_format\",\"Имя отличается от справочника\",true]": {
+          "correct": 0,
+          "total": 422,
+          "channels": {
+            "email": {
+              "correct": 0,
+              "total": 119
+            },
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 245
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 49
+            },
+            "API": {
+              "correct": 0,
+              "total": 9
+            }
+          }
+        }
+      }
+    },
+    "consignee_inn": {
+      "correct": 72155,
+      "total": 72155,
+      "groups": {
+        "no_finding": {
+          "correct": 72155,
+          "total": 72155,
+          "channels": {
+            "API": {
+              "correct": 7084,
+              "total": 7084
+            },
+            "ЛК": {
+              "correct": 32004,
+              "total": 32004
+            },
+            "email": {
+              "correct": 14663,
+              "total": 14663
+            },
+            "Excel-импорт": {
+              "correct": 18404,
+              "total": 18404
+            }
+          }
+        }
+      }
+    },
+    "contract_number": {
+      "correct": 71517,
+      "total": 72155,
+      "groups": {
+        "no_finding": {
+          "correct": 71517,
+          "total": 71517,
+          "channels": {
+            "API": {
+              "correct": 7065,
+              "total": 7065
+            },
+            "ЛК": {
+              "correct": 31949,
+              "total": 31949
+            },
+            "email": {
+              "correct": 14460,
+              "total": 14460
+            },
+            "Excel-импорт": {
+              "correct": 18043,
+              "total": 18043
+            }
+          }
+        },
+        "[\"contract_by_sender\",\"Договор не принадлежит отправителю\",true]": {
+          "correct": 0,
+          "total": 638,
+          "channels": {
+            "Excel-импорт": {
+              "correct": 0,
+              "total": 361
+            },
+            "email": {
+              "correct": 0,
+              "total": 203
+            },
+            "ЛК": {
+              "correct": 0,
+              "total": 55
+            },
+            "API": {
+              "correct": 0,
+              "total": 19
+            }
+          }
+        }
+      }
+    }
+  }
+}

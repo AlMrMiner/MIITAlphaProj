@@ -125,8 +125,7 @@ class RecheckTests(unittest.TestCase):
                 self.assertFalse(status['recheck_resolved'])
 
     def test_integral_decimal_count_does_not_skip_real_capacity_check(self):
-        # Первый обработчик использует int('2.0') и не может проверить массу.
-        # Повторная проверка не должна принять отсутствие его сигнала за успех.
+        # Оба этапа распознают целочисленное десятичное количество.
         check = recheck_fields(application(wagons_count='2.0', weight_t='150'), self.refs)['weight_t']
         self.assertTrue(check['available'])
         self.assertTrue(check['has_issue'])

@@ -45,9 +45,9 @@
     "lower_bound": 0.9272997032640948
   },
   "kg_to_t": {
-    "correct": 809,
-    "total": 809,
-    "lower_bound": 0.9952738639360976
+    "correct": 811,
+    "total": 811,
+    "lower_bound": 0.9952854640705627
   },
   "name_from_fuzzy": {
     "correct": 157,

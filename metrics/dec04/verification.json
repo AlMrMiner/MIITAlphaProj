@@ -1,0 +1,24 @@
+{
+  "code_commit": "c9094567708abe4b027bc9d658a1990ea3e593b3",
+  "first_pass_run_commit": "91424d4",
+  "first_pass_matches_stored_methods": true,
+  "first_pass_scope": "Initial batch processing before operator decisions or recheck",
+  "workflow_scope": "Existing holdout reused for regression measurement; not a new independent test",
+  "unit_tests": {
+    "passed": 90
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "scikit_learn": "1.8.0",
+    "joblib": "1.5.3"
+  },
+  "files_sha256": {
+    "data/applications_raw.csv": "7edb88bfe05728091397020f2126eb578dcb867f4fff0b7873537d8d5e00d1ab",
+    "data/wagon_types.csv": "4709d3ee7413a279d8f10469d3bd689282e7e4182934c6b3a6f470f3838f5353",
+    "data/labels_train.csv": "21427efe95cd8ba79b02563547114b9e60abe9881637f7710bb91b88c35092c9",
+    "data/clients.csv": "b1540a8cc4706460eb4bc8b71681f593bca3669265f8af5b6fcc197edec0a325",
+    "data/cargo.csv": "9bbaafc1230c914cdbafb7bd50aa8793ebc78b56b082dc2ce1e8619ee5dba90e",
+    "data/stations.csv": "d1ec4a57a642118710528a8ec3178b22999ca3fc17d4f26c73d21abafe200caf",
+    "output/ml/model.joblib": "deaf3c235b81f6d3d4dce8dc708462236115c55e9d9551f9eefa5affdab234e3"
+  }
+}

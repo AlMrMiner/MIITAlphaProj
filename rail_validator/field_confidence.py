@@ -21,7 +21,7 @@ from .engine import Engine, equivalent
 from .reference import References, read_table
 from .split import SEED
 
-PROFILE_VERSION = 1
+PROFILE_VERSION = 2
 MIN_SUPPORT = 20
 TECHNICAL_FIELDS = ('app_id', 'split', 'created_at', 'channel')
 BUSINESS_FIELDS = tuple(field for field in FIELDS if field not in TECHNICAL_FIELDS)

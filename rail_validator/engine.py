@@ -5,6 +5,7 @@ from functools import lru_cache
 from math import sqrt
 from .validation import local_checks, parse_date
 from .reference import norm
+from .capacity import check_capacity
 
 @dataclass(frozen=True)
 class Finding:
@@ -100,13 +101,10 @@ class Engine:
         if capacity is None: add('wagon_type','Неизвестный тип вагона')
         if cargo and cargo['wagon_type']!=wagon:
             add('wagon_type','Тип вагона не соответствует грузу',cargo['wagon_type'] if self.advanced else None,'wagon_by_cargo')
-        try:
-            weight=float(r['weight_t'].replace(',','.')); count=int(r['wagons_count'])
-            if capacity and count>0 and weight>capacity*count:
-                fixed=weight/1000
-                candidate=str(round(fixed,6)) if self.advanced and weight>capacity*count*100 and 0<fixed<=capacity*count else None
-                add('weight_t','Масса превышает грузоподъёмность',candidate,'kg_to_t')
-        except (ValueError,OverflowError): pass
+        mass_check = check_capacity(r['weight_t'], r['wagons_count'], capacity)
+        if mass_check is not None and mass_check.overloaded:
+            candidate = mass_check.kg_candidate() if self.advanced else None
+            add('weight_t', 'Масса превышает грузоподъёмность с учётом допуска 1,5%', candidate, 'kg_to_t')
         signature=fingerprint(r); prior=self.seen.get(signature)
         if prior and prior!=r['app_id']: add('app_id',f'Вероятный дубликат {prior}',None,'duplicate')
         self.seen.setdefault(signature,r['app_id'])

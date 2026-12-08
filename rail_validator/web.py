@@ -23,7 +23,9 @@ from .reference import References
 from .field_confidence import load_profile, reference_digest, score_fields
 from .job_reports import build_job_report
 from .web_ui import HTML
-from .recheck import recheck_fields, resolve_review
+from .recheck import recheck_fields, review_application
+from .capacity import CAPACITY_POLICY, load_rule_confidence
+from .feedback import application_snapshot, save_feedback
 
 DATA_FILES = ('applications_raw.csv', 'labels_train.csv', 'stations.csv', 'cargo.csv', 'clients.csv', 'wagon_types.csv')
 JOBS = ('inspect', 'evaluate', 'train-ml', 'evaluate-ml', 'process', 'resolve')
@@ -61,19 +63,6 @@ def saved_values(row, issues, decisions, edits):
             effective[field] = issues[field]['candidate']
     effective.update(edits)
     return effective
-
-
-def review_application(issues, checks, decisions, additional):
-    """Одинаковое состояние целой заявки в очереди и раскрытой карточке."""
-    fields = {}
-    for field in FIELDS:
-        action = (decisions.get(field, {}).get('operator_action', '') if field in issues
-                  else 'edit' if field in additional else '')
-        fields[field] = resolve_review(issues.get(field), checks.get(field), action)
-    rejected = any(item.get('operator_action') == 'drop' for item in decisions.values())
-    unresolved = 0 if rejected else sum(item['requires_decision'] for item in fields.values())
-    return {'fields': fields, 'rejected': rejected, 'unresolved_fields': unresolved,
-            'status': 'rejected' if rejected else 'open' if unresolved else 'closed'}
 
 
 class Workspace:
@@ -131,8 +120,27 @@ class Workspace:
             except (OSError, ValueError, KeyError, TypeError):
                 invalid = True
         if invalid:
-            return None, 'Профиль оценок не соответствует справочникам или повреждён. Выполните «Оценить baseline и Г3».'
+            return None, 'Профиль оценок устарел, не соответствует справочникам или повреждён. Выполните «Оценить baseline и Г3».'
         return None, 'Выполните «Оценить baseline и Г3» или «Обучить ML», чтобы рассчитать достоверность полей.'
+
+    def _confidence_path(self):
+        for path in (self.output/'eval'/'confidence.json', self.output/'eval-ml'/'confidence.json',
+                     self.root/'metrics'/'confidence.json'):
+            if path.is_file():
+                try:
+                    load_rule_confidence(path)
+                    return path
+                except (OSError, ValueError, TypeError):
+                    continue
+        return None
+
+    def _model_current(self):
+        directory = self.output/'ml'
+        try:
+            training = json.loads((directory/'training.json').read_text(encoding='utf-8'))
+            return (directory/'model.joblib').is_file() and training.get('capacity_policy') == CAPACITY_POLICY
+        except (OSError, ValueError, AttributeError):
+            return False
 
     def capabilities(self):
         try:
@@ -140,9 +148,8 @@ class Workspace:
         except (OSError, ValueError, KeyError, TypeError):
             profile, message = None, 'Проверьте структуру загруженных справочников.'
         return {
-            'model': (self.output/'ml'/'model.joblib').is_file(),
-            'rule_confidence': any(p.is_file() for p in (
-                self.output/'eval'/'confidence.json', self.root/'metrics'/'confidence.json')),
+            'model': self._model_current(),
+            'rule_confidence': self._confidence_path() is not None,
             'field_confidence': profile is not None,
             'field_confidence_status': message,
             'missing_data': [name for name in DATA_FILES if not (self.data/name).is_file()],
@@ -168,16 +175,14 @@ class Workspace:
             argv += [str(self.data), '--method', method, '--split', split,
                      '--output', str(self.output/f'demo-{method}-{split}')]
             if method == 'g3':
-                confidence = self.output/'eval'/'confidence.json'
-                if not confidence.exists():
-                    confidence = self.root/'metrics'/'confidence.json'
-                if not confidence.exists():
-                    raise ValueError('Сначала выполните оценку Г3 для получения confidence.json')
+                confidence = self._confidence_path()
+                if confidence is None:
+                    raise ValueError('Сначала выполните оценку Г3 для текущей проверки грузоподъёмности')
                 argv += ['--confidence', str(confidence)]
             elif method == 'ml':
                 model = self.output/'ml'/'model.joblib'
-                if not model.exists():
-                    raise ValueError('Сначала обучите ML-модель')
+                if not self._model_current():
+                    raise ValueError('Сначала обучите ML-модель для текущей проверки грузоподъёмности')
                 argv += ['--model', str(model)]
         elif command == 'resolve':
             source = self.resolve_source(options.get('source', ''))
@@ -438,6 +443,17 @@ class Workspace:
             if self.job and self.job['status']=='running':raise ValueError('Дождитесь завершения обработки')
             return self._save_decision_locked(p,app_id,field,action,value)
 
+    def feedback_application(self, name, app_id):
+        with self.lock:
+            if self.job and self.job['status'] == 'running':
+                raise ValueError('Дождитесь завершения обработки')
+            return application_snapshot(self.resolve_source(name), app_id)
+
+    def record_feedback(self, data):
+        with self.lock:
+            snapshot = self.feedback_application(data.get('source', ''), data.get('app_id', ''))
+            return save_feedback(self.output/'feedback'/'feedback.json', snapshot, data)
+
     def downloads(self):
         files = [p for p in sorted(self.output.rglob('*'))
                  if p.is_file() and p.suffix.lower() in ('.csv', '.json', '.html')]
@@ -516,6 +532,8 @@ def handler_for(ws):
                                            'capabilities':ws.capabilities()})
                 if u.path == '/api/ticket':
                     return self._send(200,ws.ticket(params.get('source',[''])[0],params.get('app_id',[''])[0]))
+                if u.path == '/api/feedback/application':
+                    return self._send(200, ws.feedback_application(params.get('source',[''])[0], params.get('app_id',[''])[0]))
                 if u.path == '/api/queue':
                     return self._send(200,ws.queue(params.get('source',[''])[0],params.get('q',[''])[0],
                                                    int(params.get('page',['1'])[0]),params.get('status',['all'])[0]))
@@ -558,6 +576,7 @@ def handler_for(ws):
                     finally:temp.unlink(missing_ok=True)
                     return self._send(200,{'uploaded':name,'bytes':size})
                 data=self._json()
+                if u.path=='/api/feedback':return self._send(200,ws.record_feedback(data))
                 if u.path=='/api/jobs':return self._send(200,ws.new_job(data.get('command',''),data))
                 if u.path=='/api/ticket/edit':
                     return self._send(200,ws.save_ticket_field(data.get('source',''),data.get('app_id',''),data.get('field',''),data.get('value','')))

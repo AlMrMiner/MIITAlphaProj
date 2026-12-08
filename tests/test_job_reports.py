@@ -23,11 +23,11 @@ class JobReportTests(unittest.TestCase):
         report = build_job_report('evaluate-ml', 'completed', stdout)
         rows = {row['metric']: row for row in report['tables'][0]['rows']}
         self.assertEqual(rows['Точность автоисправлений']['g3'], '99,14 %')
-        self.assertEqual(rows['Заявок в ручной очереди']['ml'], '475')
-        self.assertEqual(rows['Автоматически изменённых полей']['g3'], '3 481')
+        self.assertEqual(rows['Заявок в ручной очереди']['ml'], '466')
+        self.assertEqual(rows['Автоматически изменённых полей']['g3'], '3 482')
         self.assertIn('строкам разметки', report['tables'][1]['title'])
         outcomes = {row['metric']: row for row in report['tables'][1]['rows']}
-        self.assertEqual(outcomes['Исправлено верно']['g3'], '3 476')
+        self.assertEqual(outcomes['Исправлено верно']['g3'], '3 477')
         self.assertTrue(any('до ручной обработки' in note for note in report['notes']))
 
     def test_missing_metrics_are_not_reported_as_zero(self):

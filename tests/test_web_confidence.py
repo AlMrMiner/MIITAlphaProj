@@ -215,32 +215,28 @@ class WebConfidenceIntegrationTests(unittest.TestCase):
         self.assertEqual(summary['pending'], 1)
         self.assertEqual(summary['auto_resolved_fields'], 0)
 
-    def test_stricter_recheck_does_not_reuse_no_finding_probability(self):
-        # Первый проход int('1.0') пропускает сравнение массы, повторная
-        # проверка понимает это как один вагон. Статистика группы без
-        # нарушения не подходит для обнаруженного перегруза.
+    def test_integral_decimal_count_uses_same_profile_and_recheck(self):
+        # Теперь оба этапа принимают целочисленное десятичное представление.
         self.workspace.save_ticket_field(self.source.name, 'Z999', 'wagons_count', '1.0')
         field = self.fields()['weight_t']
         self.assertEqual(field['review_status'], 'active')
         self.assertTrue(field['current_check']['has_issue'])
-        self.assertIsNone(field['assessment']['probability'])
-        self.assertIn('нет согласованной', field['assessment']['explanation'])
+        self.assertLess(field['assessment']['probability'], .05)
 
-    def test_explicit_decision_does_not_make_remaining_violation_green(self):
-        self.workspace.save_decision(self.source.name, 'Z999', 'weight_t', 'clear', '')
-        field = self.fields()['weight_t']
-        self.assertEqual(field['review_status'], 'active')
-        self.assertTrue(field['current_check']['has_issue'])
-        self.assertFalse(field['requires_decision'])
-        self.assertIn('всё ещё', field['review_message'])
-        self.assertEqual(self.workspace.queue(self.source.name, status='open')['total'], 0)
-        self.assertEqual(self.workspace.queue(self.source.name, status='closed')['total'], 1)
-        # Явное решение оператора по-прежнему применяется, но не выдаётся
-        # за автоматическое подтверждение корректности значения.
-        summary, output = self.apply_decisions()
-        self.assertEqual(summary['approved'], 1)
-        self.assertEqual(summary['auto_resolved_fields'], 0)
-        self.assertEqual(read_table(output / 'operator_audit.csv')[0]['action'], 'clear')
+    def test_explicit_decision_cannot_approve_known_overload(self):
+        for action, value in (('clear', ''), ('edit', '85'), ('accept', '')):
+            with self.subTest(action=action):
+                self.set_pending('100', candidate='90')
+                self.workspace.save_decision(self.source.name, 'Z999', 'weight_t', action, value)
+                field = self.fields()['weight_t']
+                self.assertEqual(field['review_status'], 'active')
+                self.assertTrue(field['current_check']['has_issue'])
+                self.assertTrue(field['requires_decision'])
+                self.assertEqual(self.workspace.queue(self.source.name, status='open')['total'], 1)
+                summary, output = self.apply_decisions()
+                self.assertEqual(summary['approved'], 0)
+                self.assertEqual(summary['pending'], 1)
+                self.assertEqual(read_table(output / 'approved.csv'), [])
 
     def test_explicit_rejection_wins_over_successful_recheck(self):
         self.set_pending('50')
@@ -321,12 +317,77 @@ class WebConfidenceIntegrationTests(unittest.TestCase):
         self.assertEqual(queue['total_applications'], 1)
         self.assertEqual(queue['unresolved_fields'], ticket['unresolved_fields'])
         self.assertEqual(queue['rows'][0]['review_status'], 'resolved')
+        # Исторический перегруз снят, но новое нарушение договора должно
+        # удерживать заявку и в выгрузке, а не только в интерфейсе.
+        summary, output = self.apply_decisions()
+        self.assertEqual(summary, {'approved': 0, 'pending': 1, 'rejected': 0,
+                                   'rechecked_applications': 1, 'auto_resolved_fields': 0})
+        self.assertEqual(read_table(output / 'approved.csv'), [])
+        self.assertEqual(read_table(output / 'pending.csv')[0]['contract_number'], 'WRONG')
+        self.assertEqual(read_table(output / 'operator_audit.csv'), [])
         self.workspace.save_ticket_field(self.source.name, 'Z999', 'contract_number', 'A')
         self.assertEqual(self.workspace.queue(self.source.name, status='open')['total'], 0)
         self.assertEqual(self.workspace.ticket(self.source.name, 'Z999')['application_status'], 'closed')
+        summary, output = self.apply_decisions()
+        self.assertEqual(summary, {'approved': 1, 'pending': 0, 'rejected': 0,
+                                   'rechecked_applications': 1, 'auto_resolved_fields': 1})
+        self.assertEqual(read_table(output / 'approved.csv')[0]['contract_number'], 'A')
+        self.assertEqual(read_table(output / 'pending.csv'), [])
+        self.assertCountEqual(read_table(output / 'operator_audit.csv'), [
+            {'app_id': 'Z999', 'field': 'contract_number', 'action': 'edit', 'value': 'A'},
+            {'app_id': 'Z999', 'field': 'weight_t', 'action': 'recheck', 'value': '50'},
+        ])
+
+    def test_related_manual_edit_new_date_violation_keeps_export_pending(self):
+        self.set_pending('50')
+        self.workspace.save_ticket_field(self.source.name, 'Z999', 'created_at',
+                                         '2025-01-03T12:00:00')
+        ticket = self.workspace.ticket(self.source.name, 'Z999')
+        fields = {field['name']: field for field in ticket['fields']}
+        self.assertEqual(fields['weight_t']['review_status'], 'resolved')
+        self.assertIsNone(fields['planned_date']['issue'])
+        self.assertEqual(fields['planned_date']['review_status'], 'active')
+        self.assertEqual(ticket['application_status'], 'open')
+        self.assertEqual(ticket['unresolved_fields'], 1)
+        summary, output = self.apply_decisions()
+        self.assertEqual((summary['approved'], summary['pending'], summary['auto_resolved_fields']), (0, 1, 0))
+        self.assertEqual(read_table(output / 'operator_audit.csv'), [])
+        self.workspace.save_ticket_field(self.source.name, 'Z999', 'planned_date', '2025-01-04')
+        self.assertEqual(self.workspace.ticket(self.source.name, 'Z999')['application_status'], 'closed')
+        summary, output = self.apply_decisions()
+        self.assertEqual((summary['approved'], summary['pending'], summary['auto_resolved_fields']), (1, 0, 1))
+        approved = read_table(output / 'approved.csv')[0]
+        self.assertEqual((approved['created_at'], approved['planned_date']),
+                         ('2025-01-03T12:00:00', '2025-01-04'))
+
+    def test_explicit_extra_field_override_matches_ui_and_export(self):
+        self.set_pending('50')
+        self.workspace.save_ticket_field(self.source.name, 'Z999', 'contract_number', 'MANUAL')
+        fields = self.fields()
+        self.assertEqual(fields['contract_number']['review_status'], 'active')
+        self.assertFalse(fields['contract_number']['requires_decision'])
+        self.assertEqual(self.workspace.ticket(self.source.name, 'Z999')['application_status'], 'closed')
+        summary, output = self.apply_decisions()
+        self.assertEqual((summary['approved'], summary['pending']), (1, 0))
+        self.assertEqual(read_table(output / 'approved.csv')[0]['contract_number'], 'MANUAL')
+        self.assertIn({'app_id': 'Z999', 'field': 'contract_number', 'action': 'edit',
+                       'value': 'MANUAL'}, read_table(output / 'operator_audit.csv'))
+
+    def test_legacy_resolve_does_not_add_nonqueued_field_gate(self):
+        self.set_pending('50')
+        write_csv(self.source / 'pending.csv', FIELDS, [application(999, contract_number='WRONG')])
+        self.workspace.save_decision(self.source.name, 'Z999', 'weight_t', 'clear', '')
+        self.assertEqual(self.workspace.ticket(self.source.name, 'Z999')['application_status'], 'open')
+        summary, output = self.apply_decisions(with_references=False)
+        self.assertEqual(summary, {'approved': 1, 'pending': 0, 'rejected': 0,
+                                   'rechecked_applications': 0, 'auto_resolved_fields': 0})
+        self.assertEqual(read_table(output / 'approved.csv')[0]['contract_number'], 'WRONG')
+        self.assertEqual(read_table(output / 'operator_audit.csv'), [
+            {'app_id': 'Z999', 'field': 'weight_t', 'action': 'clear', 'value': '50'},
+        ])
 
     def test_removing_confirmation_returns_card_to_open_filter(self):
-        self.workspace.save_decision(self.source.name, 'Z999', 'weight_t', 'clear', '')
+        self.workspace.save_decision(self.source.name, 'Z999', 'weight_t', 'edit', '70')
         self.assertEqual(self.workspace.queue(self.source.name, status='closed')['total'], 1)
         self.workspace.save_decision(self.source.name, 'Z999', 'weight_t', '', '')
         self.assertEqual(self.workspace.queue(self.source.name, status='closed')['total'], 0)

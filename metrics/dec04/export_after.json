@@ -1,0 +1,24 @@
+{
+  "ui_status": "open",
+  "unresolved_fields": 1,
+  "resolve_result": {
+    "approved": 0,
+    "pending": 1,
+    "rejected": 0,
+    "rechecked_applications": 1,
+    "auto_resolved_fields": 0
+  },
+  "approved": [],
+  "audit": [],
+  "after_correction": {
+    "ui_status": "closed",
+    "resolve_result": {
+      "approved": 1,
+      "pending": 0,
+      "rejected": 0,
+      "rechecked_applications": 1,
+      "auto_resolved_fields": 1
+    },
+    "contract": "A"
+  }
+}

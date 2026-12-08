@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from decimal import Decimal, DecimalException
+from .capacity import check_capacity, positive_number as _positive_number
 
 from .data import FIELDS
 from .engine import Engine
@@ -25,18 +25,6 @@ def _valid(message='Текущая проверка не выявила нару
 
 def _unknown(message):
     return {'available': False, 'has_issue': None, 'message': message}
-
-
-def _positive_number(value, *, integral=False):
-    try:
-        number = Decimal(str(value).strip().replace(',', '.'))
-        if not number.is_finite() or number <= 0:
-            return None
-        if integral and number != number.to_integral_value():
-            return None
-        return number
-    except (DecimalException, TypeError, ValueError):
-        return None
 
 
 def _number_text(value):
@@ -126,17 +114,18 @@ def recheck_fields(row, refs, historical=None):
         checks['weight_t'] = _unknown('Грузоподъёмность нельзя проверить: нужен известный тип вагона '
                                      'с конечной положительной грузоподъёмностью в справочнике.')
     else:
-        try:
-            total_capacity = capacity * count
-            overloaded = weight > total_capacity
-            if overloaded:
-                checks['weight_t'] = _failure(
-                    f'Масса {_number_text(weight)} т превышает грузоподъёмность {_number_text(total_capacity)} т.')
-            else:
-                checks['weight_t'] = _valid(
-                    f'Масса {_number_text(weight)} т не превышает грузоподъёмность {_number_text(total_capacity)} т.')
-        except DecimalException:
+        mass = check_capacity(weight, count, capacity)
+        if mass is None:
             checks['weight_t'] = _unknown('Не удалось рассчитать грузоподъёмность по введённым числам.')
+        else:
+            detail = (f'Номинальная грузоподъёмность {_number_text(mass.nominal)} т; '
+                      f'допустимая с учётом 1,5% — {_number_text(mass.limit)} т.')
+            if mass.overloaded:
+                checks['weight_t'] = {**_failure(f'Масса {_number_text(weight)} т превышает допустимый предел. ' + detail), 'blocking': True}
+            elif mass.within_tolerance:
+                checks['weight_t'] = _valid(f'Масса {_number_text(weight)} т в пределах допуска 1,5%. ' + detail)
+            else:
+                checks['weight_t'] = _valid(f'Масса {_number_text(weight)} т не превышает номинальную грузоподъёмность. ' + detail)
 
     if references_available:
         sender = _client(current, refs, 'client_name', 'client_inn')
@@ -193,7 +182,10 @@ def resolve_review(issue, check, decision=''):
     elif has_issue:
         status, label = 'active', 'Нужно исправить'
         message = ('Решение сохранено, но текущая проверка всё ещё выявляет нарушение. ' if explicit else '') + detail
-        required, automatic = not explicit, False
+        # Известный перегруз свыше согласованного допуска нельзя закрыть
+        # кнопкой подтверждения без исправления. Для прочих правил сохраняется
+        # прежняя семантика явного решения оператора.
+        required, automatic = bool(check.get('blocking')) or not explicit, False
     elif valid and explicit:
         status, label = 'confirmed', 'Решение подтверждено проверкой'
         message = 'Сохранённое решение не противоречит текущей проверке. ' + detail
@@ -213,3 +205,16 @@ def resolve_review(issue, check, decision=''):
         required, automatic = False, False
     return {'review_status': status, 'review_status_label': label, 'review_message': message,
             'requires_decision': required, 'recheck_resolved': automatic}
+
+
+def review_application(issues, checks, decisions, additional):
+    """Единое состояние заявки для очереди, карточки и итоговой выгрузки."""
+    fields = {}
+    for field in FIELDS:
+        action = (decisions.get(field, {}).get('operator_action', '') if field in issues
+                  else 'edit' if field in additional else '')
+        fields[field] = resolve_review(issues.get(field), checks.get(field), action)
+    rejected = any(item.get('operator_action') == 'drop' for item in decisions.values())
+    unresolved = 0 if rejected else sum(item['requires_decision'] for item in fields.values())
+    return {'fields': fields, 'rejected': rejected, 'unresolved_fields': unresolved,
+            'status': 'rejected' if rejected else 'open' if unresolved else 'closed'}

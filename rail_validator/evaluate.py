@@ -6,6 +6,7 @@ from .data import read_applications
 from .reference import References, read_table
 from .engine import Engine, fingerprint, equivalent, wilson
 from .split import SEED
+from .capacity import CAPACITY_POLICY
 from .field_confidence import FieldConfidenceBuilder, save_profile
 
 CATEGORIES=('correct','incorrect','review','missed')
@@ -47,11 +48,11 @@ def run_evaluation(data_dir, output_dir, model_path=None):
                 stats[f.rule][0]+=ok; stats[f.rule][1]+=1
     main.confidence={k:wilson(*v) for k,v in stats.items()}
     calibration={k:{'correct':v[0],'total':v[1],'lower_bound':main.confidence[k]} for k,v in sorted(stats.items())}
-    (out/'confidence.json').write_text(json.dumps(main.confidence,ensure_ascii=False,indent=2),encoding='utf-8')
+    (out/'confidence.json').write_text(json.dumps({**main.confidence, '__capacity_policy__': CAPACITY_POLICY},ensure_ascii=False,indent=2),encoding='utf-8')
     (out/'calibration.json').write_text(json.dumps(calibration,ensure_ascii=False,indent=2),encoding='utf-8')
     profile = field_profile.build(holdout_ids=hold)
     save_profile(profile, out/'field_confidence.json')
-    summary={'seed':SEED,'fit_applications':len(rows)-len(hold),'holdout_applications':len(hold),'methods':{},
+    summary={'seed':SEED,'capacity_policy':CAPACITY_POLICY,'fit_applications':len(rows)-len(hold),'holdout_applications':len(hold),'methods':{},
              'field_confidence': {key: profile[key] for key in
                                   ('fit_applications', 'supported_fields', 'min_support', 'holdout_used_for_training')}}
     types=[]; examples=[]

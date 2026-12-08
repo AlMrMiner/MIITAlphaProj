@@ -1,0 +1,43 @@
+{
+  "scenario": "An unqueued contract error remains while a historical weight warning is resolved",
+  "ui_status": "open",
+  "unresolved_fields": 1,
+  "active_fields": [
+    {
+      "field": "contract_number",
+      "status": "active",
+      "requires_decision": true,
+      "message": "Договор не принадлежит отправителю"
+    }
+  ],
+  "resolve_result": {
+    "approved": 1,
+    "pending": 0,
+    "rejected": 0,
+    "rechecked_applications": 1,
+    "auto_resolved_fields": 1
+  },
+  "approved": [
+    {
+      "app_id": "Z999",
+      "split": "train",
+      "created_at": "2025-01-01T12:00:00",
+      "channel": "email",
+      "client_name": "Отправитель",
+      "client_inn": "0000000000",
+      "departure_station_code": "488759",
+      "departure_station_name": "Станция",
+      "destination_station_code": "488759",
+      "destination_station_name": "Станция",
+      "cargo_code": "1",
+      "cargo_name": "Уголь",
+      "wagon_type": "Полувагон",
+      "wagons_count": "1",
+      "weight_t": "50",
+      "planned_date": "2025-01-02",
+      "consignee_name": "Получатель",
+      "consignee_inn": "1111111117",
+      "contract_number": "WRONG"
+    }
+  ]
+}

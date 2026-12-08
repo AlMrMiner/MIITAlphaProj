@@ -1,15 +1,17 @@
 """Пакетная обработка и явное подтверждение оператором (без подключения к БД)."""
 import json
+import uuid
 from pathlib import Path
 from html import escape
 from collections import defaultdict, Counter
 from .data import FIELDS, read_applications
 from .reference import References, read_table
 from .engine import Engine
+from .capacity import CAPACITY_POLICY, post_auto_capacity_issue, load_rule_confidence
 from .validation import parse_date
 from .evaluate import partition, write_csv
 from .field_confidence import load_profile, save_profile, reference_digest
-from .recheck import recheck_fields, resolve_review
+from .recheck import recheck_fields, review_application
 
 AUDIT_FIELDS=['app_id','field','original','candidate','reason','rule','confidence','action']
 REVIEW_FIELDS=[*AUDIT_FIELDS,'operator_action','operator_value']
@@ -39,7 +41,7 @@ def run_processing(data_dir,output_dir,confidence_path,method,split,model_path=N
         from .ml import load_model, ml_decisions
         if not model_path: raise ValueError('Для ML требуется путь к сохранённой модели')
         model=load_model(model_path)
-    if method=='g3': engine.confidence=json.loads(Path(confidence_path).read_text(encoding='utf-8'))
+    if method=='g3': engine.confidence=load_rule_confidence(confidence_path)
     rows=sorted((r for r in read_applications(p/'applications_raw.csv') if split=='all' or r['split']==('train' if split=='holdout' else split)),key=lambda r:(r['created_at'],r['app_id']))
     hold=partition(rows) if split=='holdout' else None
     ready=[];pending=[];audit=[];queue=[];counts=Counter()
@@ -60,8 +62,15 @@ def run_processing(data_dir,output_dir,confidence_path,method,split,model_path=N
             else: queue.append(entry)
         normalized = parse_date(result['planned_date'])
         if normalized is not None:result['planned_date']=normalized.isoformat()
-        if any(d['action']=='review' for d in decisions.values()):pending.append(result)
-        else:ready.append(result)
+        needs_review = any(d['action']=='review' for d in decisions.values())
+        if decisions.get('weight_t', {}).get('action') != 'review':
+            capacity_issue = post_auto_capacity_issue(result, engine.refs)
+            if capacity_issue is not None:
+                queue.append(capacity_issue)
+                counts['post_auto_capacity_fields'] += 1
+                needs_review = True
+        if needs_review: pending.append(result)
+        else: ready.append(result)
     counts.update({'ready':len(ready),'pending':len(pending),'review_fields':len(queue)})
     write_csv(out/'ready.csv',ready,FIELDS);write_csv(out/'pending.csv',pending,FIELDS)
     write_csv(out/'audit.csv',audit,AUDIT_FIELDS);write_csv(out/'queue.csv',queue,AUDIT_FIELDS)
@@ -86,12 +95,23 @@ def run_processing(data_dir,output_dir,confidence_path,method,split,model_path=N
             except (OSError, ValueError, KeyError, TypeError):
                 continue
     render_queue(out/'queue.html',queue,counts)
-    (out/'summary.json').write_text(json.dumps(dict(counts),ensure_ascii=False,indent=2),encoding='utf-8')
+    (out/'summary.json').write_text(json.dumps({**dict(counts), 'capacity_policy':CAPACITY_POLICY, 'run_id':uuid.uuid4().hex, 'reference_digest':reference_digest(engine.refs), 'method':method, 'split':split},ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps(dict(counts),ensure_ascii=False,indent=2))
 
 def resolve(directory, decision_path, output_dir, references_dir=None):
     p=Path(directory);out=Path(output_dir);out.mkdir(parents=True,exist_ok=True)
+    # Не смешивать старую первоначальную очередь с изменённой политикой массы.
+    summary_path = p/'summary.json'
+    if summary_path.is_file():
+        previous = json.loads(summary_path.read_text(encoding='utf-8'))
+        if previous.get('capacity_policy') != CAPACITY_POLICY:
+            raise ValueError('Этот набор обработан по прежней проверке грузоподъёмности. Сохраните решения и запустите process заново.')
     refs = References(references_dir) if references_dir is not None else None
+    if summary_path.is_file():
+        if refs is None:
+            raise ValueError('Для применения решений требуется --references с действующими справочниками.')
+        if previous.get('reference_digest') and previous['reference_digest'] != reference_digest(refs):
+            raise ValueError('Справочники изменились. Сохраните решения и запустите process заново.')
     rechecked_applications = 0
     auto_resolved_fields = 0
     original={(r['app_id'],r['field']):r for r in read_table(p/'queue.csv')}
@@ -132,18 +152,27 @@ def resolve(directory, decision_path, output_dir, references_dir=None):
                 result[field]=value
                 local.append({'app_id':row['app_id'],'field':field,'action':'edit','value':value})
             historical = {key[1]: q for key, q in by_id[row['app_id']]}
-            checks = recheck_fields(result, refs, historical)
-            if refs is not None:
+            if refs is None:
+                # Совместимость с прежним режимом: только явные решения по
+                # исходной очереди, без автоматического снятия замечаний.
+                unresolved = any(not edits.get(key, ('', ''))[0]
+                                 for key, _ in by_id[row['app_id']])
+            else:
+                checks = recheck_fields(result, refs, historical)
                 rechecked_applications += 1
-            for key, issue in by_id[row['app_id']]:
-                action = edits.get(key, ('', ''))[0]
-                if action:
-                    continue
-                review = resolve_review(issue, checks[key[1]])
-                if refs is not None and review['recheck_resolved']:
-                    local.append({'app_id':row['app_id'],'field':key[1],'action':'recheck','value':result[key[1]]})
-                else:
-                    unresolved = True
+                decisions = {
+                    key[1]: {'operator_action': edits.get(key, ('', ''))[0]}
+                    for key, _ in by_id[row['app_id']]
+                }
+                review = review_application(historical, checks, decisions,
+                                            extra_edits.get(row['app_id'], {}))
+                # Новое нарушение связанного поля тоже удерживает заявку,
+                # даже если такого поля не было в первоначальной очереди.
+                unresolved = review['unresolved_fields'] > 0
+                for field, state in review['fields'].items():
+                    if state['recheck_resolved']:
+                        local.append({'app_id':row['app_id'],'field':field,
+                                      'action':'recheck','value':result[field]})
         if drop:rejected.append(row);log.extend(local)
         elif unresolved:pending.append(row)
         else:

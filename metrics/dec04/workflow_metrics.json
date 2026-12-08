@@ -1,0 +1,470 @@
+{
+  "generated_at_utc": "2026-12-04T04:11:35.492402+00:00",
+  "measurement": "First-pass audit replay followed by production recheck of initially pending applications; no operator decisions.",
+  "seed": 42,
+  "official_train_applications": 90194,
+  "fit_applications": 72155,
+  "holdout_applications": 18039,
+  "holdout_label_rows": 4074,
+  "holdout_unique_erroneous_fields": 4040,
+  "holdout_ids_sha256": "7aa4aac1276e21b7d0a9187b5c324aa24521cd2fbeb77b6981aac5fb011d4b79",
+  "project_head": "c9094567708abe4b027bc9d658a1990ea3e593b3",
+  "relevant_project_sources_have_uncommitted_changes": false,
+  "metadata_warnings": [],
+  "source_sha256": {
+    "rail_validator/data.py": "891d0ba85656ec8992f26f96595864b6415665203655f2d1cfc15e72934efafd",
+    "rail_validator/evaluate.py": "39e5d8d3c1c0e63f29717a56e00cb4b3b802c1e2b4020fa8da7e873204bb9096",
+    "rail_validator/engine.py": "1c88495d1a8da1598c301fb01cc54eb2db8b806ff9ad7805e6b08c0a27524993",
+    "rail_validator/process.py": "39bae73024783f5c89d5401599c751c4118f42fba2bb4a3688a39b7ceeb15d36",
+    "rail_validator/recheck.py": "3008d917cf8d0aded90fc2588d8360fb944313c157f539c0d30377dc2771a987",
+    "rail_validator/reference.py": "636e61cbad883f46d5079c0112030fea27449d0e311ee88062d5644ba8cf39c0",
+    "rail_validator/split.py": "44d126dac93c81640b7bfb03eecbeca407401f4bf4c527240a3fc195c07cafd5",
+    "rail_validator/validation.py": "d7f33ec0528b9e4b6633e87c626d58d7dc6211205be6a88f8922d68d6ce29f47"
+  },
+  "data_sha256": {
+    "applications_raw.csv": "7edb88bfe05728091397020f2126eb578dcb867f4fff0b7873537d8d5e00d1ab",
+    "labels_train.csv": "21427efe95cd8ba79b02563547114b9e60abe9881637f7710bb91b88c35092c9",
+    "stations.csv": "d1ec4a57a642118710528a8ec3178b22999ca3fc17d4f26c73d21abafe200caf",
+    "cargo.csv": "9bbaafc1230c914cdbafb7bd50aa8793ebc78b56b082dc2ce1e8619ee5dba90e",
+    "clients.csv": "b1540a8cc4706460eb4bc8b71681f593bca3669265f8af5b6fcc197edec0a325",
+    "wagon_types.csv": "4709d3ee7413a279d8f10469d3bd689282e7e4182934c6b3a6f470f3838f5353"
+  },
+  "evaluation_sha256": {
+    "metrics.json": "0b63d274b24f87b9a1f625f0b16f7c66e3076bb01f2d207cd3e9b60a63de5b5f",
+    "baseline_audit.csv": "80a823d64321c78597652be445b4532cabb564b3608c3fb592d0631725cc6336",
+    "g3_audit.csv": "b87b703bb72ba00d35c4ab930744979485a921fc11c70bbbed19392982d349e1",
+    "ml_audit.csv": "7031ab5eb5de9ddf613361df878d02f1ab7ee9cdfdfa14403f98c9a7d61871da"
+  },
+  "script_sha256": "c0bb4e08fa43d309a66ec9e2589e56a9fa8b48e584a0dee9d5484815a07ae819",
+  "methods": {
+    "baseline": {
+      "initial_queue_applications": 2459,
+      "initial_queue_fields": 3869,
+      "initial_ready_applications": 15580,
+      "initial_ready_with_residual_errors": 127,
+      "queue_after_recheck_applications": 2459,
+      "queue_after_recheck_required_fields": 3394,
+      "auto_closed_applications": 0,
+      "auto_closed_historical_fields_in_approved": 0,
+      "auto_closed_applications_with_residual_errors": 0,
+      "newly_open_current_fields": 139,
+      "applications_with_newly_open_current_fields": 49,
+      "automatic_approved_applications": 15580,
+      "clean_without_review_after_ground_truth": 15453,
+      "ready_with_residual_errors_after_recheck": 127,
+      "queued_applications_with_residual_errors": 2459,
+      "queued_applications_without_ground_truth_errors": 0,
+      "residual_error_applications_all_rows": 2586,
+      "residual_error_fields_all_rows": 3680,
+      "introduced_error_fields_all_rows": 0,
+      "auto_fields": 360,
+      "auto_correct_fields_by_labels": 360,
+      "wrong_auto_fields_on_labeled_errors": 0,
+      "auto_fields_without_error_label": 0,
+      "new_wrong_auto_fields_on_originally_clean_fields": 0,
+      "unlabelled_semantically_unchanged_auto_fields": 0,
+      "incorrect_auto_fields_total": 0,
+      "applications_with_incorrect_auto_changes": 0,
+      "initial_queue_rate": 0.136315760297134,
+      "queue_after_recheck_rate": 0.136315760297134,
+      "automatic_approved_rate": 0.863684239702866,
+      "clean_without_review_after_ground_truth_rate": 0.8566439381340429,
+      "ready_with_residual_errors_share_of_all": 0.0070403015688231055,
+      "ready_with_residual_errors_share_of_approved": 0.008151476251604622,
+      "residual_error_rate_all_rows": 0.1433560618659571,
+      "wrong_auto_rate": 0.0,
+      "first_pass_label_outcomes": {
+        "review": 3173,
+        "missed": 541,
+        "correct": 360
+      },
+      "newly_open_current_fields_by_name": {
+        "departure_station_code": 40,
+        "departure_station_name": 30,
+        "destination_station_code": 33,
+        "destination_station_name": 30,
+        "cargo_code": 6
+      },
+      "auto_closed_historical_fields_in_approved_by_name": {},
+      "examples": {
+        "auto_closed": [],
+        "newly_open_current": [
+          {
+            "app_id": "Z0045166",
+            "fields": [
+              "departure_station_code",
+              "departure_station_name",
+              "destination_station_code",
+              "destination_station_name"
+            ]
+          },
+          {
+            "app_id": "Z0102137",
+            "fields": [
+              "destination_station_code"
+            ]
+          },
+          {
+            "app_id": "Z0151125",
+            "fields": [
+              "departure_station_code",
+              "departure_station_name",
+              "destination_station_code",
+              "destination_station_name"
+            ]
+          },
+          {
+            "app_id": "Z0108357",
+            "fields": [
+              "departure_station_code",
+              "departure_station_name",
+              "destination_station_code",
+              "destination_station_name"
+            ]
+          },
+          {
+            "app_id": "Z0043118",
+            "fields": [
+              "departure_station_code",
+              "departure_station_name",
+              "destination_station_code",
+              "destination_station_name"
+            ]
+          }
+        ],
+        "approved_with_residual_errors": [
+          {
+            "app_id": "Z0150998",
+            "fields": [
+              "app_id"
+            ]
+          },
+          {
+            "app_id": "Z0013977",
+            "fields": [
+              "departure_station_code",
+              "departure_station_name",
+              "destination_station_code",
+              "destination_station_name"
+            ]
+          },
+          {
+            "app_id": "Z0020923",
+            "fields": [
+              "departure_station_code",
+              "departure_station_name",
+              "destination_station_code",
+              "destination_station_name"
+            ]
+          },
+          {
+            "app_id": "Z0095433",
+            "fields": [
+              "departure_station_code",
+              "departure_station_name",
+              "destination_station_code",
+              "destination_station_name"
+            ]
+          },
+          {
+            "app_id": "Z0030682",
+            "fields": [
+              "departure_station_code",
+              "departure_station_name",
+              "destination_station_code",
+              "destination_station_name"
+            ]
+          }
+        ]
+      }
+    },
+    "g3": {
+      "initial_queue_applications": 484,
+      "initial_queue_fields": 505,
+      "initial_ready_applications": 17555,
+      "initial_ready_with_residual_errors": 84,
+      "queue_after_recheck_applications": 463,
+      "queue_after_recheck_required_fields": 483,
+      "auto_closed_applications": 21,
+      "auto_closed_historical_fields_in_approved": 21,
+      "auto_closed_applications_with_residual_errors": 0,
+      "newly_open_current_fields": 2,
+      "applications_with_newly_open_current_fields": 2,
+      "automatic_approved_applications": 17576,
+      "clean_without_review_after_ground_truth": 17492,
+      "ready_with_residual_errors_after_recheck": 84,
+      "queued_applications_with_residual_errors": 463,
+      "queued_applications_without_ground_truth_errors": 0,
+      "residual_error_applications_all_rows": 547,
+      "residual_error_fields_all_rows": 600,
+      "introduced_error_fields_all_rows": 11,
+      "auto_fields": 3481,
+      "auto_correct_fields_by_labels": 3451,
+      "wrong_auto_fields_on_labeled_errors": 19,
+      "auto_fields_without_error_label": 11,
+      "new_wrong_auto_fields_on_originally_clean_fields": 11,
+      "unlabelled_semantically_unchanged_auto_fields": 0,
+      "incorrect_auto_fields_total": 30,
+      "applications_with_incorrect_auto_changes": 19,
+      "initial_queue_rate": 0.026830755585121126,
+      "queue_after_recheck_rate": 0.025666611231221242,
+      "automatic_approved_rate": 0.9743333887687787,
+      "clean_without_review_after_ground_truth_rate": 0.9696768113531792,
+      "ready_with_residual_errors_share_of_all": 0.004656577415599534,
+      "ready_with_residual_errors_share_of_approved": 0.004779244424214839,
+      "residual_error_rate_all_rows": 0.03032318864682078,
+      "wrong_auto_rate": 0.008618213157138753,
+      "first_pass_label_outcomes": {
+        "correct": 3476,
+        "review": 489,
+        "missed": 89,
+        "incorrect": 20
+      },
+      "newly_open_current_fields_by_name": {
+        "destination_station_name": 1,
+        "cargo_name": 1
+      },
+      "auto_closed_historical_fields_in_approved_by_name": {
+        "weight_t": 21
+      },
+      "examples": {
+        "auto_closed": [
+          {
+            "app_id": "Z0029604",
+            "resolved_fields": [
+              "weight_t"
+            ],
+            "residual_error_fields": []
+          },
+          {
+            "app_id": "Z0001018",
+            "resolved_fields": [
+              "weight_t"
+            ],
+            "residual_error_fields": []
+          },
+          {
+            "app_id": "Z0109990",
+            "resolved_fields": [
+              "weight_t"
+            ],
+            "residual_error_fields": []
+          },
+          {
+            "app_id": "Z0076622",
+            "resolved_fields": [
+              "weight_t"
+            ],
+            "residual_error_fields": []
+          },
+          {
+            "app_id": "Z0098404",
+            "resolved_fields": [
+              "weight_t"
+            ],
+            "residual_error_fields": []
+          }
+        ],
+        "newly_open_current": [
+          {
+            "app_id": "Z0009111",
+            "fields": [
+              "destination_station_name"
+            ]
+          },
+          {
+            "app_id": "Z0111462",
+            "fields": [
+              "cargo_name"
+            ]
+          }
+        ],
+        "approved_with_residual_errors": [
+          {
+            "app_id": "Z0150842",
+            "fields": [
+              "app_id"
+            ]
+          },
+          {
+            "app_id": "Z0150998",
+            "fields": [
+              "app_id"
+            ]
+          },
+          {
+            "app_id": "Z0150307",
+            "fields": [
+              "app_id"
+            ]
+          },
+          {
+            "app_id": "Z0150652",
+            "fields": [
+              "app_id"
+            ]
+          },
+          {
+            "app_id": "Z0150443",
+            "fields": [
+              "app_id"
+            ]
+          }
+        ]
+      }
+    },
+    "ml": {
+      "initial_queue_applications": 475,
+      "initial_queue_fields": 495,
+      "initial_ready_applications": 17564,
+      "initial_ready_with_residual_errors": 84,
+      "queue_after_recheck_applications": 454,
+      "queue_after_recheck_required_fields": 473,
+      "auto_closed_applications": 21,
+      "auto_closed_historical_fields_in_approved": 21,
+      "auto_closed_applications_with_residual_errors": 0,
+      "newly_open_current_fields": 2,
+      "applications_with_newly_open_current_fields": 2,
+      "automatic_approved_applications": 17585,
+      "clean_without_review_after_ground_truth": 17501,
+      "ready_with_residual_errors_after_recheck": 84,
+      "queued_applications_with_residual_errors": 454,
+      "queued_applications_without_ground_truth_errors": 0,
+      "residual_error_applications_all_rows": 538,
+      "residual_error_fields_all_rows": 590,
+      "introduced_error_fields_all_rows": 11,
+      "auto_fields": 3491,
+      "auto_correct_fields_by_labels": 3461,
+      "wrong_auto_fields_on_labeled_errors": 19,
+      "auto_fields_without_error_label": 11,
+      "new_wrong_auto_fields_on_originally_clean_fields": 11,
+      "unlabelled_semantically_unchanged_auto_fields": 0,
+      "incorrect_auto_fields_total": 30,
+      "applications_with_incorrect_auto_changes": 19,
+      "initial_queue_rate": 0.026331836576306892,
+      "queue_after_recheck_rate": 0.025167692222407008,
+      "automatic_approved_rate": 0.974832307777593,
+      "clean_without_review_after_ground_truth_rate": 0.9701757303619934,
+      "ready_with_residual_errors_share_of_all": 0.004656577415599534,
+      "ready_with_residual_errors_share_of_approved": 0.004776798407733864,
+      "residual_error_rate_all_rows": 0.02982426963800654,
+      "wrong_auto_rate": 0.00859352621025494,
+      "first_pass_label_outcomes": {
+        "correct": 3487,
+        "review": 478,
+        "missed": 89,
+        "incorrect": 20
+      },
+      "newly_open_current_fields_by_name": {
+        "destination_station_name": 1,
+        "cargo_name": 1
+      },
+      "auto_closed_historical_fields_in_approved_by_name": {
+        "weight_t": 21
+      },
+      "examples": {
+        "auto_closed": [
+          {
+            "app_id": "Z0029604",
+            "resolved_fields": [
+              "weight_t"
+            ],
+            "residual_error_fields": []
+          },
+          {
+            "app_id": "Z0001018",
+            "resolved_fields": [
+              "weight_t"
+            ],
+            "residual_error_fields": []
+          },
+          {
+            "app_id": "Z0109990",
+            "resolved_fields": [
+              "weight_t"
+            ],
+            "residual_error_fields": []
+          },
+          {
+            "app_id": "Z0076622",
+            "resolved_fields": [
+              "weight_t"
+            ],
+            "residual_error_fields": []
+          },
+          {
+            "app_id": "Z0098404",
+            "resolved_fields": [
+              "weight_t"
+            ],
+            "residual_error_fields": []
+          }
+        ],
+        "newly_open_current": [
+          {
+            "app_id": "Z0009111",
+            "fields": [
+              "destination_station_name"
+            ]
+          },
+          {
+            "app_id": "Z0111462",
+            "fields": [
+              "cargo_name"
+            ]
+          }
+        ],
+        "approved_with_residual_errors": [
+          {
+            "app_id": "Z0150842",
+            "fields": [
+              "app_id"
+            ]
+          },
+          {
+            "app_id": "Z0150998",
+            "fields": [
+              "app_id"
+            ]
+          },
+          {
+            "app_id": "Z0150307",
+            "fields": [
+              "app_id"
+            ]
+          },
+          {
+            "app_id": "Z0150652",
+            "fields": [
+              "app_id"
+            ]
+          },
+          {
+            "app_id": "Z0150443",
+            "fields": [
+              "app_id"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "automatic_approved_applications": "Initially ready plus initially pending applications closed by recheck; no operator action.",
+    "clean_without_review_after_ground_truth": "Approved applications whose complete final row matches all labels and preserves every originally unlabelled field under equivalent().",
+    "newly_open_current_fields": "Fields requiring a decision after recheck but absent from the initial manual queue of that application.",
+    "auto_closed_historical_fields_in_approved": "Historical findings resolved by recheck in applications that actually enter the approved output.",
+    "incorrect_auto_fields_total": "Wrong automatic replacements on labelled erroneous fields plus damaging automatic changes to originally unlabelled fields.",
+    "ready_with_residual_errors_after_recheck": "Ground-truth erroneous applications in the approved output, including initially ready applications that production does not recheck."
+  },
+  "limitations": [
+    "Repeated measurement on the already known holdout; this is not a new independent test set.",
+    "No real operator decisions were collected; no claim about time savings or hours is measured.",
+    "Initially ready applications are not rechecked, matching current production behavior.",
+    "The common recheck uses the advanced G3 engine for pending applications of every method, including baseline; this is a shared workflow-stage comparison, not three standalone detector comparisons.",
+    "A field without an error annotation is assumed correct; labels must be complete.",
+    "Dates and numeric values are compared with the project equivalent() function; formatting-only date normalization is not counted as corruption.",
+    "A closed workflow status does not by itself prove ground-truth correctness; output quality is measured separately.",
+    "Reference tables and synthetic error patterns are the same as in the original evaluation."
+  ]
+}

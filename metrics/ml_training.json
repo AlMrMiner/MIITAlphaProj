@@ -1,13 +1,36 @@
 {
   "seed": 42,
+  "capacity_policy": "capacity-1.5pct-inclusive-v1",
   "algorithm": "LogisticRegression + DictVectorizer",
-  "training_candidates": 11549,
-  "positive_training_candidates": 11501,
-  "calibration_candidates": 2762,
-  "positive_calibration_candidates": 2749,
-  "probability_threshold": 0.115641,
-  "calibration_auto_count": 2762,
-  "calibration_auto_correct": 2749,
-  "calibration_lower_precision_bound": 0.9919633854217956,
-  "holdout_used_for_training": false
+  "training_candidates": 11550,
+  "positive_training_candidates": 11502,
+  "calibration_candidates": 2763,
+  "positive_calibration_candidates": 2750,
+  "probability_threshold": 0.113275,
+  "calibration_auto_count": 2763,
+  "calibration_auto_correct": 2750,
+  "calibration_lower_precision_bound": 0.9919662879346726,
+  "holdout_used_for_training": false,
+  "field_confidence": {
+    "fit_applications": 72155,
+    "supported_fields": [
+      "client_name",
+      "client_inn",
+      "departure_station_code",
+      "departure_station_name",
+      "destination_station_code",
+      "destination_station_name",
+      "cargo_code",
+      "cargo_name",
+      "wagon_type",
+      "wagons_count",
+      "weight_t",
+      "planned_date",
+      "consignee_name",
+      "consignee_inn",
+      "contract_number"
+    ],
+    "min_support": 20,
+    "holdout_used_for_training": false
+  }
 }

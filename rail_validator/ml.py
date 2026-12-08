@@ -13,6 +13,7 @@ from .engine import Engine, equivalent, fingerprint, wilson
 from .evaluate import partition
 from .reference import References, norm, read_table
 from .split import SEED
+from .capacity import CAPACITY_POLICY
 from .field_confidence import FieldConfidenceBuilder, save_profile
 
 
@@ -115,11 +116,11 @@ def train_model(data_dir, output_dir, limit=None):
         accepted = [(float(v), int(y)) for v,y in zip(probs, calib_y) if float(v) >= threshold]
         if accepted and wilson(sum(y for _,y in accepted), len(accepted)) >= 0.95:
             chosen = threshold
-    artifact = {'pipeline': pipe, 'threshold': chosen, 'seed': SEED,
+    artifact = {'pipeline': pipe, 'threshold': chosen, 'seed': SEED, 'capacity_policy': CAPACITY_POLICY,
                 'fit_candidates': len(train_x), 'calibration_candidates': len(calib_x)}
     joblib.dump(artifact, out/'model.joblib')
     accepted = [int(y) for prob,y in zip(probs,calib_y) if float(prob) >= chosen]
-    summary = {'seed':SEED, 'algorithm':'LogisticRegression + DictVectorizer',
+    summary = {'seed':SEED, 'capacity_policy': CAPACITY_POLICY, 'algorithm':'LogisticRegression + DictVectorizer',
                'training_candidates':len(train_x), 'positive_training_candidates':sum(train_y),
                'calibration_candidates':len(calib_x), 'positive_calibration_candidates':sum(calib_y),
                'probability_threshold':chosen, 'calibration_auto_count':len(accepted),
@@ -136,7 +137,10 @@ def train_model(data_dir, output_dir, limit=None):
 
 def load_model(path):
     import joblib
-    return joblib.load(path)
+    model = joblib.load(path)
+    if model.get('capacity_policy') != CAPACITY_POLICY:
+        raise ValueError('Модель обучена для прежней проверки грузоподъёмности. Выполните train-ml заново.')
+    return model
 
 
 def batch_predictions(items, model):

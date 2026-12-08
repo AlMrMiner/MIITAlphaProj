@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "algorithm": "smoothed_empirical_field_validity",
   "seed": 42,
   "min_support": 20,
@@ -1013,30 +1013,30 @@
       "total": 72155,
       "groups": {
         "no_finding": {
-          "correct": 70606,
-          "total": 70607,
+          "correct": 70635,
+          "total": 70641,
           "channels": {
             "API": {
               "correct": 7058,
               "total": 7058
             },
             "ЛК": {
-              "correct": 31832,
-              "total": 31833
+              "correct": 31836,
+              "total": 31838
             },
             "email": {
-              "correct": 14240,
-              "total": 14240
+              "correct": 14247,
+              "total": 14247
             },
             "Excel-импорт": {
-              "correct": 17476,
-              "total": 17476
+              "correct": 17494,
+              "total": 17498
             }
           }
         },
-        "[\"kg_to_t\",\"Масса превышает грузоподъёмность\",true]": {
+        "[\"kg_to_t\",\"Масса превышает грузоподъёмность с учётом допуска 1,5%\",true]": {
           "correct": 0,
-          "total": 809,
+          "total": 811,
           "channels": {
             "ЛК": {
               "correct": 0,
@@ -1044,11 +1044,11 @@
             },
             "email": {
               "correct": 0,
-              "total": 224
+              "total": 225
             },
             "Excel-импорт": {
               "correct": 0,
-              "total": 483
+              "total": 484
             },
             "API": {
               "correct": 0,
@@ -1056,21 +1056,21 @@
             }
           }
         },
-        "[\"kg_to_t\",\"Масса превышает грузоподъёмность\",false]": {
-          "correct": 80,
-          "total": 739,
+        "[\"kg_to_t\",\"Масса превышает грузоподъёмность с учётом допуска 1,5%\",false]": {
+          "correct": 51,
+          "total": 703,
           "channels": {
             "Excel-импорт": {
-              "correct": 48,
-              "total": 445
+              "correct": 30,
+              "total": 422
             },
             "ЛК": {
-              "correct": 14,
-              "total": 82
+              "correct": 10,
+              "total": 77
             },
             "email": {
-              "correct": 17,
-              "total": 199
+              "correct": 10,
+              "total": 191
             },
             "API": {
               "correct": 1,

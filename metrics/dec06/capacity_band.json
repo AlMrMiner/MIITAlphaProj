@@ -1,0 +1,84 @@
+{
+  "capacity_policy": "capacity-1.5pct-inclusive-v1",
+  "holdout": 18039,
+  "channels": {
+    "ЛК": 8038,
+    "email": 3610,
+    "Excel-импорт": 4592,
+    "API": 1799
+  },
+  "erroneous_by_channel": {
+    "Excel-импорт": 1599,
+    "email": 825,
+    "ЛК": 305,
+    "API": 60
+  },
+  "raw_inside_tolerance": 8,
+  "mass_label_inside_tolerance": 1,
+  "examples": [
+    {
+      "app_id": "Z0001018",
+      "nominal": "272.0",
+      "limit": "276.0800",
+      "weight": "272.2",
+      "weight_labels": []
+    },
+    {
+      "app_id": "Z0109990",
+      "nominal": "792.0",
+      "limit": "803.8800",
+      "weight": "799.8",
+      "weight_labels": []
+    },
+    {
+      "app_id": "Z0076622",
+      "nominal": "198.0",
+      "limit": "200.9700",
+      "weight": "199.6",
+      "weight_labels": []
+    },
+    {
+      "app_id": "Z0011570",
+      "nominal": "612.0",
+      "limit": "621.1800",
+      "weight": "617.3",
+      "weight_labels": [
+        {
+          "app_id": "Z0011570",
+          "field": "weight_t",
+          "error_type": "перегруз",
+          "raw_value": "617.3",
+          "correct_value": "526.7"
+        }
+      ]
+    },
+    {
+      "app_id": "Z0102856",
+      "nominal": "1056.0",
+      "limit": "1071.8400",
+      "weight": "1056.2",
+      "weight_labels": []
+    },
+    {
+      "app_id": "Z0135584",
+      "nominal": "1088.0",
+      "limit": "1104.3200",
+      "weight": "1098.5",
+      "weight_labels": []
+    },
+    {
+      "app_id": "Z0011865",
+      "nominal": "198.0",
+      "limit": "200.9700",
+      "weight": "198.5",
+      "weight_labels": []
+    },
+    {
+      "app_id": "Z0036073",
+      "nominal": "1496.0",
+      "limit": "1518.4400",
+      "weight": "1516.9",
+      "weight_labels": []
+    }
+  ]
+}

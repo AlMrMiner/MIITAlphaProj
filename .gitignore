@@ -2,7 +2,13 @@
 /output/
 *.csv
 !/metrics/per_type.csv
+!/metrics/dec04/per_type.csv
 *.xlsx
 __pycache__/
 .venv/
 .pytest_cache/
+
+!/metrics/dec06/per_type.csv
+*.joblib
+*.bundle
+*.zip
